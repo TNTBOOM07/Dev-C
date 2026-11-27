@@ -1,29 +1,35 @@
 #include <iostream>
+#include <cstdlib>
 #include <ctime>
+#include <chrono>
 
 using namespace std;
+using namespace std::chrono;
 
-int linearSearch(int a[], int n, int x, int &soPhepSoSanh) {
-    soPhepSoSanh = 0;
-    for (int i = 0; i < n; i++) {
-        soPhepSoSanh++;
-        if (a[i] == x) {
-            return i;
-        }
-    }
-    return -1;
-}
+int a[100000];
 
 void bubbleSort(int a[], int n) {
     for (int i = 0; i < n - 1; i++) {
+        bool swapped = false;
         for (int j = 0; j < n - i - 1; j++) {
             if (a[j] > a[j + 1]) {
                 int temp = a[j];
                 a[j] = a[j + 1];
                 a[j + 1] = temp;
+                swapped = true;
             }
         }
+        if (!swapped) break;
     }
+}
+
+int linearSearch(int a[], int n, int x, int &soPhepSoSanh) {
+    soPhepSoSanh = 0;
+    for (int i = 0; i < n; i++) {
+        soPhepSoSanh++;
+        if (a[i] == x) return i;
+    }
+    return -1;
 }
 
 int binarySearch(int a[], int n, int x, int &soPhepSoSanh) {
@@ -31,60 +37,55 @@ int binarySearch(int a[], int n, int x, int &soPhepSoSanh) {
     int left = 0, right = n - 1;
 
     while (left <= right) {
-        int mid = (left + right) / 2;
+        int mid = left + (right - left) / 2;
 
         soPhepSoSanh++;
-        if (a[mid] == x) {
-            return mid;
-        }
+        if (a[mid] == x) return mid;
 
         soPhepSoSanh++;
-        if (a[mid] < x) {
-            left = mid + 1;
-        } else {
-            right = mid - 1;
-        }
+        if (a[mid] < x) left = mid + 1;
+        else right = mid - 1;
     }
     return -1;
 }
 
 int main() {
-    int n, x;
-    int a[1000];
-
-    cout << "Nhap so phan tu n: ";
+    int n;
+    cout << "Nhap so luong phan tu n (toi da 100000): ";
     cin >> n;
+
+    srand(time(0));
     for (int i = 0; i < n; i++) {
-        cout << "a[" << i << "] = ";
-        cin >> a[i];
+        a[i] = rand() % 100000;
     }
 
-    cout << "Nhap gia tri can tim x: ";
+    int x;
+    cout << "Nhap gia tri x can tim: ";
     cin >> x;
 
     int demLinear = 0, demBinary = 0;
 
-    clock_t start1 = clock();
+    auto start1 = high_resolution_clock::now();
     int kq1 = linearSearch(a, n, x, demLinear);
-    clock_t end1 = clock();
-    double time1 = double(end1 - start1) / CLOCKS_PER_SEC;
+    auto end1 = high_resolution_clock::now();
+    auto time1 = duration_cast<microseconds>(end1 - start1).count();
 
-    cout << "\n--- LINEAR SEARCH ---\n";
+    cout << "\n=== 1. LINEAR SEARCH ===" << endl;
     cout << "Vi tri tim thay: " << kq1 << endl;
     cout << "So phep so sanh: " << demLinear << endl;
-    cout << "Thoi gian chay: " << time1 << " giay\n";
+    cout << "Thoi gian chay: " << time1 << " micro-giay" << endl;
 
     bubbleSort(a, n);
 
-    clock_t start2 = clock();
+    auto start2 = high_resolution_clock::now();
     int kq2 = binarySearch(a, n, x, demBinary);
-    clock_t end2 = clock();
-    double time2 = double(end2 - start2) / CLOCKS_PER_SEC;
+    auto end2 = high_resolution_clock::now();
+    auto time2 = duration_cast<microseconds>(end2 - start2).count();
 
-    cout << "\n--- BINARY SEARCH (Da sap xep mang) ---\n";
-    cout << "Vi tri tim thay (sau sap xep): " << kq2 << endl;
+    cout << "\n=== 2. BINARY SEARCH (Sau khi sap xep) ===" << endl;
+    cout << "Vi tri tim thay: " << kq2 << endl;
     cout << "So phep so sanh: " << demBinary << endl;
-    cout << "Thoi gian chay: " << time2 << " giay\n";
+    cout << "Thoi gian chay: " << time2 << " micro-giay" << endl;
 
     return 0;
 }
